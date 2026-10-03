@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Generated benchmark artifacts
+training/log/*.csv
+training/model/*.pt
+final_eval/results/*.csv
+

@@ -1,0 +1,15 @@
+# Install a CUDA-enabled PyTorch build for the local GPU before this file when needed.
+torch>=2.2
+numpy>=1.26
+scipy>=1.11
+gymnasium==1.3.0
+mo-gymnasium[mujoco]==1.3.2
+pymoo>=0.6
+wandb>=0.14
+pytest>=8
+
+# MORL-Baselines 1.3.0 declares pycddlib on all platforms. Its Windows source
+# build needs Visual C++ and the dependency is unused by this benchmark.
+# Install the baseline package separately:
+#   python -m pip install morl-baselines==1.3.0 --no-deps
+
