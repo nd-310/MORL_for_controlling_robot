@@ -23,10 +23,10 @@ class CountingEnv(gym.Wrapper):
         return result
 
 
-def make_env(env_id: str, seed: int | None = None, count_steps: bool = False) -> gym.Env:
+def make_env(env_id: str, seed: int | None = None, count_steps: bool = False, **env_kwargs) -> gym.Env:
     """Create one raw MO-Gymnasium environment with the standard time limit."""
 
-    env: gym.Env = mo_gym.make(env_id)
+    env: gym.Env = mo_gym.make(env_id, **env_kwargs)
     if env.unwrapped.reward_space.shape != (2,):
         env.close()
         raise ValueError(f"{env_id} must expose exactly two objectives")
