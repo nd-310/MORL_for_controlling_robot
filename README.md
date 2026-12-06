@@ -123,3 +123,17 @@ Mỗi chính sách được quan sát tối đa **300 giây** với seed mô ph�
 - **Theo thời gian.** Công cơ học dương tích lũy nhìn chung tăng gần tuyến tính. Độ dốc thay đổi rõ hơn ở giai đoạn trước khi CAPQL và PGMORL dừng trên Walker2d.
 
 Xét theo công trên mỗi mét tiến ròng, kết quả phù hợp với nhận xét trong bài báo. Trong **các chính sách được chọn để mô phỏng**, MORL/D hiệu quả nhất trên Walker2d, còn CAPQL hiệu quả nhất trên Hopper và HalfCheetah.
+
+### GIF mô phỏng các chính sách có công trên mỗi mét thấp nhất
+
+**Walker2d · MORL/D · 151,431 J/m**
+
+![GIF mô phỏng Walker2d với chính sách MORL/D](simulation/gifs/morld_2_mo-walker2d-v5_archive_007_episode_200000_until_fall.gif)
+
+**Hopper · CAPQL · 208,346 J/m**
+
+![GIF mô phỏng Hopper với chính sách CAPQL](simulation/gifs/capql_1_mo-hopper-2obj-v5_capql_weight_032_episode_200000_until_fall.gif)
+
+**HalfCheetah · CAPQL · 151,819 J/m**
+
+![GIF mô phỏng HalfCheetah với chính sách CAPQL](simulation/gifs/capql_1_mo-halfcheetah-v5_capql_weight_010_episode_200000_until_fall.gif)
