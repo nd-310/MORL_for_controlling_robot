@@ -39,17 +39,20 @@ TRACE_COLUMNS = ("time_s", "velocity_x_m_s", "positive_actuator_work_j")
 
 
 def record_rollout(
-    env: gym.Env, candidate: Candidate, episode_seed: int
+    env: gym.Env, candidate: Candidate, episode_seed: int, *, include_displacement: bool = False
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Sample the raw velocity and integrate positive power at physics substeps."""
+    """Sample velocity and positive work, optionally including net forward displacement."""
     observation, _ = env.reset(seed=episode_seed)
     simulator = env.unwrapped
     model, data = simulator.model, simulator.data
-    root_x_dof = int(model.joint("rootx").dofadr[0])
+    root_x = model.joint("rootx")
+    root_x_dof = int(root_x.dofadr[0])
+    root_x_qpos = int(root_x.qposadr[0])
+    start_x = float(data.qpos[root_x_qpos])
     start_time = float(data.time)
     physics_dt = float(model.opt.timestep)
     work = 0.0
-    samples = [(0.0, float(data.qvel[root_x_dof]), work)]
+    samples = [(0.0, float(data.qvel[root_x_dof]), work, 0.0)]
     reward_sum = np.zeros(2, dtype=np.float64)
     original_step = simulator._step_mujoco_simulation
 
@@ -60,7 +63,12 @@ def record_rollout(
             mujoco.mj_step(model, data)
             power = data.actuator_force * data.actuator_velocity
             work += float(np.maximum(power, 0.0).sum()) * physics_dt
-            samples.append((float(data.time) - start_time, float(data.qvel[root_x_dof]), work))
+            samples.append((
+                float(data.time) - start_time,
+                float(data.qvel[root_x_dof]),
+                work,
+                float(data.qpos[root_x_qpos]) - start_x,
+            ))
         mujoco.mj_rnePostConstraint(model, data)
 
     simulator._step_mujoco_simulation = step_with_measurements
@@ -78,7 +86,7 @@ def record_rollout(
     trace = np.asarray(samples, dtype=np.float64)
     if not np.all(np.isfinite(trace)):
         raise ValueError("rollout produced a non-finite measurement")
-    return trace, reward_sum
+    return (trace if include_displacement else trace[:, :3]), reward_sum
 
 
 def save_plot(trace: np.ndarray, path: Path, title: str) -> None:
