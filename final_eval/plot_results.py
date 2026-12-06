@@ -122,15 +122,26 @@ def _plot_pareto_fronts(
         {environment for _, _, environment, _ in runs} - set(environment_order)
     )
     environment_order.extend(extra_environments)
-    figure, axes = plt.subplots(
-        1,
-        len(environment_order),
-        figsize=(6.2 * len(environment_order), 5.3),
-        squeeze=False,
+    row_count = (len(environment_order) + 1) // 2
+    figure_height = 6.1 * row_count
+    figure = plt.figure(figsize=(14.4, figure_height))
+    grid = figure.add_gridspec(
+        row_count,
+        4,
+        left=0.09,
+        right=0.985,
+        bottom=0.8 / figure_height,
+        top=1 - 1.05 / figure_height,
+        wspace=0.5,
+        hspace=0.28,
     )
-    axes_array = axes.ravel()
 
-    for axis, environment in zip(axes_array, environment_order):
+    for index, environment in enumerate(environment_order):
+        row, position = divmod(index, 2)
+        column = 2 * position
+        if index == len(environment_order) - 1 and position == 0:
+            column = 1  # Center a lone panel while keeping the same width.
+        axis = figure.add_subplot(grid[row, column : column + 2])
         algorithm_order = list(ALGORITHMS) + sorted(
             {algorithm for run_environment, algorithm in grouped if run_environment == environment}
             - set(ALGORITHMS)
@@ -151,24 +162,27 @@ def _plot_pareto_fronts(
                 linewidths=0,
                 label=ALGORITHM_LABELS.get(algorithm, algorithm),
             )
-        axis.set_title(ENVIRONMENT_LABELS.get(environment, environment), fontweight="bold")
+        axis.set_title(
+            ENVIRONMENT_LABELS.get(environment, environment), fontsize=17, fontweight="bold"
+        )
         x_label, y_label = AXIS_LABELS.get(
             environment,
             ("Objective 1 return", "Objective 2 return"),
         )
-        axis.set_xlabel(x_label, fontsize=14, fontweight="bold")
-        axis.set_ylabel(y_label, fontsize=14, fontweight="bold")
+        axis.set_xlabel(x_label, fontsize=16, fontweight="bold")
+        axis.set_ylabel(y_label, fontsize=16, fontweight="bold")
+        axis.tick_params(labelsize=13)
         axis.ticklabel_format(style="sci", axis="both", scilimits=(-3, 4), useMathText=True)
-    handles, labels = axes_array[0].get_legend_handles_labels()
+    handles, labels = figure.axes[0].get_legend_handles_labels()
     figure.legend(
         handles,
         labels,
         loc="upper center",
-        bbox_to_anchor=(0.5, 0.975),
+        bbox_to_anchor=(0.5, 0.99),
         ncol=max(1, len(labels)),
+        fontsize=15,
         frameon=False,
     )
-    figure.tight_layout(rect=(0, 0, 1, 0.91))
     _atomic_save_figure(figure, output_path)
     plt.close(figure)
 
