@@ -89,6 +89,20 @@ def _validate_checkpoint(payload: dict[str, Any], algo: str, seed: int, env_id: 
 def _capql_candidates(
     payload: dict[str, Any], env: gym.Env, device: torch.device, count: int
 ) -> list[Candidate]:
+    named_weights = [
+        (f"capql_weight_{index:03d}", weight)
+        for index, weight in enumerate(uniform_weights(count))
+    ]
+    return capql_candidates_for_weights(payload, env, device, named_weights)
+
+
+def capql_candidates_for_weights(
+    payload: dict[str, Any],
+    env: gym.Env,
+    device: torch.device,
+    named_weights: Sequence[tuple[str, np.ndarray]],
+) -> list[Candidate]:
+    """Restore a CAPQL policy and bind candidates to their exact preference vectors."""
     architecture = payload["architecture"]
     policy = CAPQLPolicy(
         architecture["observation_dim"],
@@ -101,7 +115,7 @@ def _capql_candidates(
     policy.eval()
 
     candidates = []
-    for index, weight_value in enumerate(uniform_weights(count)):
+    for identifier, weight_value in named_weights:
         weight = weight_value.astype(np.float32)
 
         def act(observation, current_weight=weight):
@@ -111,7 +125,6 @@ def _capql_candidates(
                 action = policy.get_action(observation_tensor, weight_tensor)
             return action.detach().cpu().numpy()
 
-        identifier = f"capql_weight_{index:03d}"
         candidates.append(Candidate(identifier, identifier, weight, act, policy))
     return candidates
 
